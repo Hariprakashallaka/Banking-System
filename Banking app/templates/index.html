@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Banking System</title>
+  <script>
+    async function checkBalance() {
+      let id = document.getElementById("acc_id").value;
+      let res = await fetch(`/balance/${id}`);
+      let data = await res.json();
+      document.getElementById("output").innerText = JSON.stringify(data, null, 2);
+    }
+
+    async function depositMoney() {
+      let id = document.getElementById("acc_id").value;
+      let amount = document.getElementById("amount").value;
+      let res = await fetch("/deposit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({account_id: parseInt(id), amount: parseFloat(amount)})
+      });
+      let data = await res.json();
+      document.getElementById("output").innerText = data.message || data.error;
+    }
+
+    async function withdrawMoney() {
+      let id = document.getElementById("acc_id").value;
+      let amount = document.getElementById("amount").value;
+      let res = await fetch("/withdraw", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({account_id: parseInt(id), amount: parseFloat(amount)})
+      });
+      let data = await res.json();
+      document.getElementById("output").innerText = data.message || data.error;
+    }
+  </script>
+</head>
+<body>
+  <h1>🏦 Banking System</h1>
+  <label>Account ID: </label>
+  <input type="number" id="acc_id" placeholder="Enter Account ID"><br><br>
+
+  <label>Amount: </label>
+  <input type="number" id="amount" placeholder="Enter Amount"><br><br>
+
+  <button onclick="checkBalance()">Check Balance</button>
+  <button onclick="depositMoney()">Deposit</button>
+  <button onclick="withdrawMoney()">Withdraw</button>
+
+  <h3>📜 Output:</h3>
+  <pre id="output"></pre>
+
+
+  <hr>
+<h2>💸 Transfer Money</h2>
+<label>Sender Account ID:</label>
+<input type="number" id="sender_id" placeholder="Sender ID"><br><br>
+<label>Receiver Account ID:</label>
+<input type="number" id="receiver_id" placeholder="Receiver ID"><br><br>
+<label>Amount:</label>
+<input type="number" id="transfer_amount" placeholder="Amount"><br><br>
+<button onclick="transferMoney()">Transfer</button>
+
+<hr>
+<h2>📜 Transaction History</h2>
+<label>Account ID:</label>
+<input type="number" id="history_acc_id" placeholder="Account ID"><br><br>
+<button onclick="showTransactions()">Show Transactions</button>
+<pre id="history_output"></pre>
+
+<script>
+async function transferMoney() {
+    let sender = parseInt(document.getElementById("sender_id").value);
+    let receiver = parseInt(document.getElementById("receiver_id").value);
+    let amount = parseFloat(document.getElementById("transfer_amount").value);
+
+    let res = await fetch("/transfer", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({sender_id: sender, receiver_id: receiver, amount: amount})
+    });
+    let data = await res.json();
+    document.getElementById("output").innerText = data.message || data.error;
+}
+
+async function showTransactions() {
+    let acc_id = parseInt(document.getElementById("history_acc_id").value);
+    let res = await fetch(`/transactions/${acc_id}`);
+    let data = await res.json();
+    if(data.transactions){
+        let text = data.transactions.map(t => `[${t.timestamp}] ${t.type}: ${t.amount}`).join("\n");
+        document.getElementById("history_output").innerText = text;
+    } else {
+        document.getElementById("history_output").innerText = data.error;
+    }
+}
+</script>
+
+</body>
+</html>
